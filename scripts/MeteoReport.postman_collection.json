@@ -1,0 +1,63 @@
+{
+  "info": {
+    "name": "MeteoReport — OpenFaaS",
+    "description": "Collection de tests du workflow serverless MétéoReport (fetch-city -> weather-enrich -> store-report / list-reports).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://127.0.0.1:8080" }
+  ],
+  "item": [
+    {
+      "name": "1. Workflow complet (fetch-city)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{gateway}}/function/fetch-city", "host": ["{{gateway}}"], "path": ["function", "fetch-city"] },
+        "body": { "mode": "raw", "raw": "{\n  \"city\": \"Paris\"\n}" }
+      }
+    },
+    {
+      "name": "2. fetch-city isolé (query)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/function/fetch-city?city=Bordeaux",
+          "host": ["{{gateway}}"], "path": ["function", "fetch-city"],
+          "query": [{ "key": "city", "value": "Bordeaux" }]
+        }
+      }
+    },
+    {
+      "name": "3. weather-enrich isolé",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{gateway}}/function/weather-enrich", "host": ["{{gateway}}"], "path": ["function", "weather-enrich"] },
+        "body": { "mode": "raw", "raw": "{\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"latitude\": 45.75,\n  \"longitude\": 4.85,\n  \"timezone\": \"Europe/Paris\"\n}" }
+      }
+    },
+    {
+      "name": "4. list-reports (lecture DB)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway}}/function/list-reports?limit=10",
+          "host": ["{{gateway}}"], "path": ["function", "list-reports"],
+          "query": [{ "key": "limit", "value": "10" }]
+        }
+      }
+    },
+    {
+      "name": "5. Workflow asynchrone (NATS)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{gateway}}/async-function/fetch-city", "host": ["{{gateway}}"], "path": ["async-function", "fetch-city"] },
+        "body": { "mode": "raw", "raw": "{\n  \"city\": \"Marseille\"\n}" }
+      }
+    }
+  ]
+}

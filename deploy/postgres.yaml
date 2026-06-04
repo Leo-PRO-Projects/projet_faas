@@ -1,0 +1,113 @@
+# ============================================================================
+#  PostgreSQL pour MétéoReport
+#  Déployé dans le namespace `openfaas-fn` afin d'être joignable par les
+#  fonctions via le DNS interne : postgres.openfaas-fn.svc.cluster.local:5432
+#
+#  Séparation des responsabilités de configuration (bonne pratique K8s) :
+#    - ConfigMap `postgres-config`      -> paramètres NON sensibles (DB, USER)
+#    - Secret    `postgres-credentials` -> donnée SENSIBLE (mot de passe)
+#  Le Deployment consomme les deux via `envFrom` (configMapRef + secretRef).
+#
+#  NB : le mot de passe ci-dessous est une valeur de DÉVELOPPEMENT. En production
+#  il serait fourni par un gestionnaire de secrets. Le script deploy-all.sh peut
+#  régénérer un mot de passe aléatoire et synchroniser le secret OpenFaaS.
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-config
+  namespace: openfaas-fn
+data:
+  POSTGRES_DB: meteo
+  POSTGRES_USER: meteo
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-credentials
+  namespace: openfaas-fn
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "meteo_dev_password_change_me"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: openfaas-fn
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: openfaas-fn
+  labels:
+    app: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: postgres-config       # POSTGRES_DB, POSTGRES_USER (non sensible)
+            - secretRef:
+                name: postgres-credentials  # POSTGRES_PASSWORD (sensible)
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "meteo", "-d", "meteo"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "meteo", "-d", "meteo"]
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: openfaas-fn
+  labels:
+    app: postgres
+spec:
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP

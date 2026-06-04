@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.avenel.pro)",
+      "Bash(docker --version)",
+      "Bash(faas-cli version *)",
+      "Bash(docker info *)",
+      "Bash(kubectl version *)",
+      "Bash(command -v faas-cli)",
+      "Bash(kubectl get *)",
+      "Bash(command -v arkade)",
+      "Bash(command -v helm)",
+      "Bash(helm version *)",
+      "PowerShell($bin = \"c:\\\\projet-tom_FAAS\\\\.bin\"; New-Item -ItemType Directory -Force $bin | Out-Null; try { Invoke-WebRequest -Uri \"https://github.com/openfaas/faas-cli/releases/latest/download/faas-cli.exe\" -OutFile \"$bin\\\\faas-cli.exe\" -UseBasicParsing; Invoke-WebRequest -Uri \"https://github.com/alexellis/arkade/releases/latest/download/arkade.exe\" -OutFile \"$bin\\\\arkade.exe\" -UseBasicParsing; \"downloaded\" } catch { \"ERROR: $_\" }; Get-ChildItem $bin | Select-Object Name,Length)",
+      "PowerShell($env:PATH = \"c:\\\\projet-tom_FAAS\\\\.bin;\" + $env:PATH; faas-cli version --short-version 2>&1; \"---arkade---\"; arkade version 2>&1 | Select-Object -First 5)",
+      "PowerShell($env:PATH = \"c:\\\\projet-tom_FAAS\\\\.bin;\" + $env:PATH; arkade install openfaas --set faasnetes.imagePullPolicy=IfNotPresent 2>&1 | Select-Object -Last 40)",
+      "PowerShell($env:PATH = \"c:\\\\projet-tom_FAAS\\\\.bin;\" + $env:PATH; $env:HOME = $env:USERPROFILE; arkade install openfaas --set faasnetes.imagePullPolicy=IfNotPresent 2>&1 | Select-Object -Last 45)",
+      "PowerShell($bin = \"c:\\\\projet-tom_FAAS\\\\.bin\"; $tmp = \"$env:TEMP\\\\helm.tar.gz\"; Invoke-WebRequest -Uri \"https://get.helm.sh/helm-v3.16.3-windows-amd64.tar.gz\" -OutFile $tmp -UseBasicParsing; tar -xzf $tmp -C $env:TEMP; Copy-Item \"$env:TEMP\\\\windows-amd64\\\\helm.exe\" \"$bin\\\\helm.exe\" -Force; & \"$bin\\\\helm.exe\" version --short 2>&1)",
+      "PowerShell(kubectl get ns openfaas,openfaas-fn 2>&1)",
+      "PowerShell(kubectl get secret -n openfaas 2>&1)",
+      "PowerShell(kubectl get pods -n openfaas 2>&1)",
+      "PowerShell(\"---secrets---\")",
+      "PowerShell(\"---pods---\")",
+      "PowerShell(kubectl rollout status -n openfaas deploy/gateway --timeout=240s 2>&1)",
+      "PowerShell(\"---all pods---\")",
+      "PowerShell(kubectl rollout status -n openfaas-fn deploy/postgres --timeout=120s 2>&1)",
+      "PowerShell(kubectl get pods -n openfaas-fn 2>&1)",
+      "PowerShell(kubectl port-forward -n openfaas svc/gateway 8080:8080)",
+      "PowerShell(kubectl get secret -n openfaas basic-auth -o jsonpath=\"{.data}\" 2>&1; \"`n---user---\"; [System.Text.Encoding]::UTF8.GetString\\([System.Convert]::FromBase64String\\(\\(kubectl get secret -n openfaas basic-auth -o jsonpath=\"{.data.basic-auth-user}\"\\)\\)\\); \"`n---pwlen---\"; \\([System.Convert]::FromBase64String\\(\\(kubectl get secret -n openfaas basic-auth -o jsonpath=\"{.data.basic-auth-password}\"\\)\\)\\).Length)",
+      "Bash(docker exec *)",
+      "Bash(awk '{print $1}')",
+      "PowerShell(Start-Sleep -Seconds 8; kubectl get pods -n openfaas-fn 2>&1; \"---faas list---\"; $env:PATH=\"c:\\\\projet-tom_FAAS\\\\.bin;\"+$env:PATH; faas-cli list --gateway http://127.0.0.1:8080 2>&1 | Out-String)",
+      "PowerShell(try { $r = Invoke-RestMethod -Uri \"http://127.0.0.1:8080/function/fetch-city\" -Method Post -ContentType \"application/json\" -Body '{\"city\":\"Paris\"}' -TimeoutSec 40; $r | ConvertTo-Json -Depth 6 } catch { \"ERROR: $\\($_.Exception.Message\\)\"; $_.ErrorDetails.Message })",
+      "PowerShell(kubectl port-forward -n openfaas svc/prometheus 9090:9090)"
+    ]
+  }
+}

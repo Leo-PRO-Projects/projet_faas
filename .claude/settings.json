@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(powershell -ExecutionPolicy Bypass -File c:\\\\projet-tom_FAAS\\\\scripts\\\\healthcheck.ps1)",
+      "PowerShell(powershell -ExecutionPolicy Bypass -File c:\\\\projet-tom_FAAS\\\\scripts\\\\run-all.ps1)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('functions/web-ui/handler.py', encoding='utf-8'\\).read\\(\\)\\); print\\('handler.py : syntaxe OK'\\)\")",
+      "Bash(python3 -c \"import ast; ast.parse\\(open\\('functions/web-ui/handler.py', encoding='utf-8'\\).read\\(\\)\\); print\\('handler.py : syntaxe OK'\\)\")",
+      "PowerShell(& \"c:\\\\projet-tom_FAAS\\\\scripts\\\\healthcheck.ps1\")",
+      "Bash(docker run --rm -v __CMDSUB_OUTPUT__/functions/pdf-generate:/app -w /app python:3.12-alpine python -c ' *)"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+# pdf-generate n'a aucune dépendance : le PDF est généré en Python pur (stdlib).

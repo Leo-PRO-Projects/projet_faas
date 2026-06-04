@@ -1,0 +1,12 @@
+# Artefacts de build OpenFaaS (régénérés par faas-cli / build-images.ps1)
+build/
+template/
+
+# Outillage téléchargé localement
+.bin/
+
+# Fichier de déploiement généré (images ttl.sh éphémères)
+stack.ttlsh.yml
+
+# Divers
+*.tar

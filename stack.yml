@@ -1,0 +1,140 @@
+# ============================================================================
+#  MétéoReport — Stack OpenFaaS
+#  Workflow serverless : fetch-city -> weather-enrich -> store-report
+#                                                     \-> (lecture) list-reports
+#
+#  Les images sont nommées sans registre distant : en cluster kind elles sont
+#  importées localement dans containerd (voir scripts/deploy-all.sh) et tirées
+#  avec imagePullPolicy=IfNotPresent. Pour un vrai registre, préfixez `image:`
+#  par votre registre (ex. docker.io/monuser/) et faites `faas-cli push`.
+# ============================================================================
+version: 1.0
+provider:
+  name: openfaas
+  gateway: http://127.0.0.1:8080
+
+configuration:
+  templates:
+    - name: python3-http
+
+functions:
+
+  # 1) Point d'entrée + API externe de géocodage + orchestration
+  fetch-city:
+    lang: python3-http
+    handler: ./functions/fetch-city
+    image: meteo-fetch-city:latest
+    environment:
+      GEOCODING_URL: "https://geocoding-api.open-meteo.com/v1/search"
+      GATEWAY_URL: "http://gateway.openfaas:8080"
+      ORCHESTRATE: "true"
+      HTTP_TIMEOUT: "10"
+      read_timeout: "30s"
+      write_timeout: "30s"
+      exec_timeout: "30s"
+    labels:
+      # --- Auto-scaling (OpenFaaS Community Edition) ---
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "5"
+      com.openfaas.scale.factor: "20"
+    annotations:
+      summary: "Résout une ville en coordonnées et orchestre le workflow météo"
+
+  # 2) Enrichissement météo (API externe de prévisions)
+  weather-enrich:
+    lang: python3-http
+    handler: ./functions/weather-enrich
+    image: meteo-weather-enrich:latest
+    environment:
+      FORECAST_URL: "https://api.open-meteo.com/v1/forecast"
+      GATEWAY_URL: "http://gateway.openfaas:8080"
+      ORCHESTRATE: "true"
+      HTTP_TIMEOUT: "10"
+      read_timeout: "30s"
+      write_timeout: "30s"
+      exec_timeout: "30s"
+    labels:
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "5"
+      com.openfaas.scale.factor: "20"
+    annotations:
+      summary: "Enrichit une localisation avec la météo Open-Meteo"
+
+  # 3) Persistance PostgreSQL (base de données + secret)
+  store-report:
+    lang: python3-http
+    handler: ./functions/store-report
+    image: meteo-store-report:latest
+    environment:
+      PG_HOST: "postgres.openfaas-fn.svc.cluster.local"
+      PG_PORT: "5432"
+      PG_DB: "meteo"
+      PG_USER: "meteo"
+      PG_PASSWORD_FILE: "/var/openfaas/secrets/pg-password"
+      read_timeout: "30s"
+      write_timeout: "30s"
+      exec_timeout: "30s"
+    secrets:
+      - pg-password
+    labels:
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "3"
+      com.openfaas.scale.factor: "20"
+    annotations:
+      summary: "Insère un rapport météo en base PostgreSQL"
+
+  # 4) Lecture des rapports (bonus : état persistant)
+  list-reports:
+    lang: python3-http
+    handler: ./functions/list-reports
+    image: meteo-list-reports:latest
+    environment:
+      PG_HOST: "postgres.openfaas-fn.svc.cluster.local"
+      PG_PORT: "5432"
+      PG_DB: "meteo"
+      PG_USER: "meteo"
+      PG_PASSWORD_FILE: "/var/openfaas/secrets/pg-password"
+      DEFAULT_LIMIT: "20"
+      read_timeout: "30s"
+      write_timeout: "30s"
+      exec_timeout: "30s"
+    secrets:
+      - pg-password
+    labels:
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "3"
+      com.openfaas.scale.factor: "20"
+    annotations:
+      summary: "Liste les derniers rapports météo stockés"
+
+  # 5) Génération PDF (bonus : rapport météo en PDF, transformation stateless)
+  pdf-generate:
+    lang: python3-http
+    handler: ./functions/pdf-generate
+    image: meteo-pdf-generate:latest
+    environment:
+      read_timeout: "30s"
+      write_timeout: "30s"
+      exec_timeout: "30s"
+    labels:
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "3"
+      com.openfaas.scale.factor: "20"
+    annotations:
+      summary: "Génère un rapport météo PDF (Python pur, base64 dans JSON)"
+
+  # 6) Interface web (bonus : front serverless, même origine que les fonctions)
+  web-ui:
+    lang: python3-http
+    handler: ./functions/web-ui
+    image: meteo-web-ui:latest
+    environment:
+      read_timeout: "30s"
+      write_timeout: "30s"
+      exec_timeout: "30s"
+    labels:
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "3"
+      com.openfaas.scale.factor: "20"
+    annotations:
+      summary: "Interface web HTML servie par le gateway (/function/web-ui)"

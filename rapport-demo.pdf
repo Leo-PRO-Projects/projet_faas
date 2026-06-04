@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj
+<</Type/Catalog/Pages 2 0 R>>
+endobj
+2 0 obj
+<</Type/Pages/Kids[3 0 R]/Count 1>>
+endobj
+3 0 obj
+<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>/Contents 4 0 R>>
+endobj
+4 0 obj
+<</Length 651>>
+stream
+BT /F2 22 Tf 50 790 Td (MétéoReport — Bordeaux) Tj ET
+BT /F1 10 Tf 50 772 Td (Rapport météo généré par le workflow serverless OpenFaaS) Tj ET
+0.6 0.6 0.6 RG 50 758 m 545 758 l S
+BT /F1 13 Tf 50 732 Td (Ville : Bordeaux \(France\)) Tj ET
+BT /F1 13 Tf 50 708 Td (Température : 21.4 °C) Tj ET
+BT /F1 13 Tf 50 684 Td (Humidité : 55 %) Tj ET
+BT /F1 13 Tf 50 660 Td (Vent : 21.3 km/h) Tj ET
+BT /F1 13 Tf 50 636 Td (Condition : Partiellement nuageux) Tj ET
+BT /F1 13 Tf 50 612 Td (Min / Max du jour : 17.2 °C  /  21.8 °C) Tj ET
+BT /F1 13 Tf 50 588 Td (Précipitations : 0.0 mm) Tj ET
+BT /F1 13 Tf 50 564 Td (Généré le : 2026-06-02T14:43:56.563556+00:00) Tj ET
+endstream
+endobj
+5 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>
+endobj
+6 0 obj
+<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000054 00000 n 
+0000000105 00000 n 
+0000000226 00000 n 
+0000000926 00000 n 
+0000001014 00000 n 
+trailer
+<</Size 7/Root 1 0 R>>
+startxref
+1107
+%%EOF
