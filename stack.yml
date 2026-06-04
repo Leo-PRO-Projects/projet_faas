@@ -28,10 +28,10 @@ functions:
       GEOCODING_URL: "https://geocoding-api.open-meteo.com/v1/search"
       GATEWAY_URL: "http://gateway.openfaas:8080"
       ORCHESTRATE: "true"
-      HTTP_TIMEOUT: "10"
-      read_timeout: "30s"
-      write_timeout: "30s"
-      exec_timeout: "30s"
+      HTTP_TIMEOUT: "25"
+      read_timeout: "60s"
+      write_timeout: "60s"
+      exec_timeout: "60s"
     labels:
       # --- Auto-scaling (OpenFaaS Community Edition) ---
       com.openfaas.scale.min: "1"
@@ -47,12 +47,15 @@ functions:
     image: meteo-weather-enrich:latest
     environment:
       FORECAST_URL: "https://api.open-meteo.com/v1/forecast"
+      # API de secours si Open-Meteo est indisponible (résilience / fallback).
+      FALLBACK_URL: "https://api.met.no/weatherapi/locationforecast/2.0/compact"
+      FALLBACK_UA: "MeteoReportTP/1.0 leo.meynier03@gmail.com"
       GATEWAY_URL: "http://gateway.openfaas:8080"
       ORCHESTRATE: "true"
-      HTTP_TIMEOUT: "10"
-      read_timeout: "30s"
-      write_timeout: "30s"
-      exec_timeout: "30s"
+      HTTP_TIMEOUT: "25"
+      read_timeout: "60s"
+      write_timeout: "60s"
+      exec_timeout: "60s"
     labels:
       com.openfaas.scale.min: "1"
       com.openfaas.scale.max: "5"

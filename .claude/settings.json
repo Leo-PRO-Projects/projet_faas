@@ -6,7 +6,31 @@
       "Bash(python -c \"import ast; ast.parse\\(open\\('functions/web-ui/handler.py', encoding='utf-8'\\).read\\(\\)\\); print\\('handler.py : syntaxe OK'\\)\")",
       "Bash(python3 -c \"import ast; ast.parse\\(open\\('functions/web-ui/handler.py', encoding='utf-8'\\).read\\(\\)\\); print\\('handler.py : syntaxe OK'\\)\")",
       "PowerShell(& \"c:\\\\projet-tom_FAAS\\\\scripts\\\\healthcheck.ps1\")",
-      "Bash(docker run --rm -v __CMDSUB_OUTPUT__/functions/pdf-generate:/app -w /app python:3.12-alpine python -c ' *)"
+      "Bash(docker run --rm -v __CMDSUB_OUTPUT__/functions/pdf-generate:/app -w /app python:3.12-alpine python -c ' *)",
+      "Bash(kubectl config *)",
+      "Bash(Select-String -Pattern \"kind|k3d|minikube|control-plane\")",
+      "PowerShell($exe = \"$env:ProgramFiles\\\\Docker\\\\Docker\\\\Docker Desktop.exe\"; if \\(Test-Path $exe\\) { Start-Process $exe; \"Docker Desktop lancé - démarrage en cours...\" } else { \"Exe introuvable: $exe\" })",
+      "Bash(Select-String -Pattern postgres)",
+      "Bash(kubectl wait *)",
+      "PowerShell(Start-Job -Name pfprom -ScriptBlock { kubectl port-forward -n openfaas svc/prometheus 9090:9090 } | Out-Null; Start-Sleep -Seconds 4; \"port-forward démarré\")",
+      "PowerShell(Get-Job -Name pfprom)",
+      "PowerShell(Receive-Job -Name pfprom 2>&1)",
+      "PowerShell(\"--- sortie du job ---\")",
+      "Bash(kubectl port-forward *)",
+      "PowerShell($ok=$false; for\\($i=0;$i -lt 10 -and -not $ok;$i++\\){ try{ $h=Invoke-RestMethod \"http://127.0.0.1:9090/-/healthy\" -TimeoutSec 3; $ok=$true } catch { Start-Sleep -Milliseconds 800 } }; if\\($ok\\){\"HEALTHY: $h\"}else{\"toujours KO apres attente\"})",
+      "Bash(kubectl logs *)",
+      "Bash(kubectl exec *)",
+      "Bash(kubectl set *)",
+      "Bash(kubectl rollout *)",
+      "Bash(curl.exe -s -X POST \"http://127.0.0.1:8080/function/fetch-city\" -H \"Content-Type: application/json\" -d '{\\\\\"city\\\\\":\\\\\"Paris\\\\\"}')",
+      "Bash(kubectl patch *)",
+      "Bash(curl.exe -s -X POST \"http://127.0.0.1:8080/function/weather-enrich\" -H \"Content-Type: application/json\" -d '{\\\\\"city\\\\\":\\\\\"Paris\\\\\",\\\\\"latitude\\\\\":48.85,\\\\\"longitude\\\\\":2.35}')",
+      "Bash(sed -n '1,20p' scripts/test-workflow.sh)",
+      "Bash(sed -n '1,35p' scripts/load-test.sh)",
+      "Bash(grep -iA3 \"invocation\\\\|alert\\\\|rate\\(\")",
+      "Bash(base64 -w0 images.jpg)",
+      "Bash(python -c ' *)",
+      "PowerShell(powershell -ExecutionPolicy Bypass -File scripts\\\\run-all.ps1)"
     ]
   }
 }
